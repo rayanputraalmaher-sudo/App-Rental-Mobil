@@ -1,1 +1,21 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #0b1120;
+  color: #f8fafc;
+}
+
+.tab-active {
+  background-color: #e6213a;
+  color: #ffffff;
+}
+
+.tab-inactive {
+  background-color: #151e32;
+  color: #94a3b8;
+}
+
+.tab-inactive:hover {
+  color: #f8fafc;
+}
