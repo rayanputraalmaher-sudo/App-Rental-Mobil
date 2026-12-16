@@ -1,4 +1,4 @@
-const CACHE_NAME = "rental-rush-v2";
+const CACHE_NAME = "rental-rush-v3";
 const ASSETS = [
   "./",
   "./index.html",
