@@ -86,23 +86,68 @@ async function getOsrmRoute(p1, p2) {
   };
 }
 
-function estimateJabodetabekToll(awal, jemput, tujuan, kmTotal) {
+function buildTollRouteOptions(awal, jemput, tujuan, kmTotal) {
   const text = `${awal} ${jemput} ${tujuan}`.toLowerCase();
-  let tol = 0;
-  const ruas = [];
-  if (/(bandara|soetta|soekarno|cengkareng)/.test(text)) { tol += 8500; ruas.push("Sedyatmo"); }
-  if (/(tangerang|bsd|serpong|alam sutera|karawaci|cikupa)/.test(text)) {
-    const isSerpong = /(serpong|bsd)/.test(text);
-    tol += isSerpong ? 21500 : 8500;
-    ruas.push(isSerpong ? "Kunciran-Serpong" : "Jkt-Tangerang");
+  const options = [];
+  if (/(bandara|soetta|soekarno|cengkareng)/.test(text)) {
+    if (/(serpong|bsd|tangerang|rajeg|cikupa)/.test(text)) {
+      options.push({ label: "Via Kunciran–Serpong + Kunciran–Cengkareng + Sedyatmo (Maksimal)", tol: 57000 });
+    }
+    options.push({ label: "Via JORR 2 (Kunciran–Cengkareng) + Sedyatmo", tol: 35500 });
+    options.push({ label: "Via JORR 1 + Sedyatmo", tol: 25500 });
+    options.push({ label: "Via Tol Dalam Kota + Sedyatmo", tol: 19500 });
+  } else if (/(bekasi|cikarang|karawang|tambun|cibitung)/.test(text)) {
+    options.push({ label: "Via JORR 2 (Cimanggis–Cibitung) + Jkt–Cikampek (Maksimal)", tol: 81000 });
+    options.push({ label: "Via JORR 1 + Jakarta–Cikampek", tol: 44000 });
+    options.push({ label: "Via Tol Dalam Kota + Jakarta–Cikampek", tol: 38000 });
+  } else if (/(bogor|sentul|cibubur|depok|cibinong)/.test(text)) {
+    options.push({ label: "Via JORR 2 (Cinere–Serpong + Cinere–Jagorawi) + Jagorawi (Maksimal)", tol: 48500 });
+    options.push({ label: "Via JORR 1 + Jagorawi", tol: 32000 });
+    options.push({ label: "Via Tol Jagorawi Saja", tol: 15000 });
+  } else if (/(tangerang|rajeg|cikupa|merak|bsd|serpong|karawaci)/.test(text)) {
+    options.push({ label: "Via Tangerang–Merak + JORR 2 (Kunciran–Serpong) (Maksimal)", tol: 58000 });
+    options.push({ label: "Via Jkt–Tangerang + Kunciran–Serpong", tol: 30000 });
+    options.push({ label: "Via Jkt–Tangerang + JORR 1", tol: 25500 });
+  } else if (kmTotal > 5) {
+    if (kmTotal > 35) options.push({ label: "Via JORR 2 (Ruas Panjang Maksimal)", tol: 54000 });
+    options.push({ label: "Via JORR 2 (Kunciran–Cengkareng)", tol: 27000 });
+    options.push({ label: "Via JORR 1 (Sistem Integrasi)", tol: 17000 });
+    options.push({ label: "Via Tol Dalam Kota", tol: 11000 });
   }
-  if (/(bogor|sentul|cibubur|depok|cibinong)/.test(text)) { tol += 15000; ruas.push("Jagorawi"); }
-  if (/(bekasi|cikarang|karawang|tambun|cibitung)/.test(text)) { tol += 27000; ruas.push("Jkt-Cikampek"); }
-  if (tol === 0 && kmTotal > 10) {
-    tol = kmTotal <= 25 ? 11000 : 17000;
-    ruas.push(kmTotal <= 25 ? "Dalam Kota" : "JORR");
-  }
-  return { tol, ruas };
+  options.push({ label: "Non-Tol (Jalan Arteri)", tol: 0 });
+  options.sort((a, b) => b.tol - a.tol);
+  return options;
+}
+
+function renderTollRouteOptions(state, options, updateSummary) {
+  const wrap = document.getElementById("toll-options-wrap");
+  const list = document.getElementById("toll-options-list");
+  list.innerHTML = "";
+  if (!options.length) { wrap.classList.add("hidden"); return; }
+  wrap.classList.remove("hidden");
+  const maxTol = options[0].tol;
+  options.forEach((opt, idx) => {
+    const isSel = idx === 0;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `toll-opt-btn w-full text-left px-3 py-2 rounded-lg border text-xs flex items-center justify-between gap-2 transition ${
+      isSel ? "bg-[#e6213a]/20 border-[#e6213a] text-white" : "bg-slate-900/70 border-slate-800 text-slate-300 hover:bg-slate-800"
+    }`;
+    btn.innerHTML = `<span class="font-medium">${opt.label}${opt.tol === maxTol && opt.tol > 0 ? ' <strong class="text-[#ffd166]">(Maks)</strong>' : ''}</span><span class="font-extrabold text-[#ffd166] shrink-0">Rp${opt.tol.toLocaleString("id-ID")}</span>`;
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".toll-opt-btn").forEach((b) => {
+        const active = b === btn;
+        b.className = `toll-opt-btn w-full text-left px-3 py-2 rounded-lg border text-xs flex items-center justify-between gap-2 transition ${
+          active ? "bg-[#e6213a]/20 border-[#e6213a] text-white" : "bg-slate-900/70 border-slate-800 text-slate-300 hover:bg-slate-800"
+        }`;
+      });
+      state.tolRp = opt.tol;
+      document.getElementById("input-tol").value = opt.tol;
+      document.getElementById("toll-note").textContent = `Rute dipilih: ${opt.label}`;
+      updateSummary();
+    });
+    list.appendChild(btn);
+  });
 }
 
 export async function calculateRouteMetrics(state, updateSummary, showToast) {
@@ -155,12 +200,12 @@ export async function calculateRouteMetrics(state, updateSummary, showToast) {
     }
 
     const kmTotal = (state.distAwalJemputKm || 0) + (state.distJemputTujuanKm || 0);
-    const est = estimateJabodetabekToll(awal, jemput, tujuan, kmTotal);
-    state.tolRp = est.tol;
-    document.getElementById("input-tol").value = est.tol;
-    document.getElementById("toll-note").textContent = est.ruas.length
-      ? `Perkiraan ruas: ${est.ruas.join(" + ")} (dapat diedit)`
-      : "Tol & parkir terpisah (dapat diedit)";
+    const options = buildTollRouteOptions(awal, jemput, tujuan, kmTotal);
+    renderTollRouteOptions(state, options, updateSummary);
+    const best = options[0] || { tol: 0, label: "Non-Tol" };
+    state.tolRp = best.tol;
+    document.getElementById("input-tol").value = best.tol;
+    document.getElementById("toll-note").textContent = `Tarif maksimal: ${best.label}`;
 
     statusEl.textContent = "Selesai";
     updateSummary();
