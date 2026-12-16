@@ -4,13 +4,49 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rental Mobil Toyota Rush Jabodetabek</title>
+  <meta name="theme-color" content="#e6213a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="min-h-screen antialiased pb-10">
-  <div class="max-w-xl mx-auto min-h-screen flex flex-col">
+  <div id="login-screen" class="max-w-md mx-auto min-h-screen flex flex-col justify-center p-4">
+    <div class="bg-[#151e32] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+      <div class="relative">
+        <img src="assets/car-hero.jpg" alt="Toyota Rush Merah" class="w-full h-44 object-cover block" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#151e32] via-[#151e32]/30 to-transparent"></div>
+        <div class="absolute top-3 left-3 flex items-center gap-1.5">
+          <span class="bg-[#e6213a] text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Rental Mobil</span>
+          <span class="bg-blue-600/80 text-white text-[10px] font-semibold px-2 py-0.5 rounded">Jabodetabek</span>
+        </div>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <h1 class="text-xl font-extrabold text-white tracking-tight">RENTAL TOYOTA RUSH</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Masuk untuk melihat tarif &amp; memesan langsung</p>
+        </div>
+        <form id="login-form" class="space-y-3">
+          <div>
+            <label for="login-nama" class="block text-xs font-medium text-slate-300 mb-1">Nama Lengkap *</label>
+            <input id="login-nama" type="text" required placeholder="Contoh: Budi Santoso" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#e6213a]" />
+          </div>
+          <div>
+            <label for="login-wa" class="block text-xs font-medium text-slate-300 mb-1">No. WhatsApp *</label>
+            <input id="login-wa" type="tel" required placeholder="0812xxxxxxxx" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#e6213a]" />
+          </div>
+          <button type="submit" class="w-full bg-[#e6213a] hover:bg-rose-600 text-white font-extrabold text-sm py-3 rounded-xl shadow-lg transition">MASUK &amp; PESAN SEKARANG</button>
+        </form>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="btn-guest-login" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold py-2.5 px-3 rounded-xl transition">Masuk sebagai Tamu</button>
+          <button type="button" id="btn-install-login" class="w-full bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-xs font-bold py-2.5 px-3 rounded-xl transition">Install di Chrome</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="app-shell" class="hidden max-w-xl mx-auto min-h-screen flex flex-col">
     <header class="bg-[#151e32] border-b border-slate-800 px-4 pt-5 pb-4 sticky top-0 z-20">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -21,10 +57,11 @@
           <h1 id="header-title" class="text-xl font-extrabold tracking-tight text-white">RENTAL TOYOTA RUSH</h1>
           <p class="text-xs text-slate-400 mt-0.5">Dengan Sopir • Termasuk BBM • Area Jabodetabek</p>
         </div>
-        <button id="btn-sync" type="button" class="shrink-0 flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-[#ffd166] border border-slate-700 text-xs font-semibold px-3 py-2 rounded-lg transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-          <span>Sync</span>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-install-app" type="button" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold px-2.5 py-2 rounded-lg transition">Install</button>
+          <button id="btn-sync" type="button" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-[#ffd166] border border-slate-700 text-xs font-semibold px-2.5 py-2 rounded-lg transition"><span>Sync</span></button>
+          <button id="btn-logout" type="button" class="bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-semibold px-2.5 py-2 rounded-lg transition">Keluar</button>
+        </div>
       </div>
 
       <nav class="grid grid-cols-4 gap-1.5 mt-4" aria-label="Kategori Paket">
