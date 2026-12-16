@@ -89,7 +89,11 @@ async function getOsrmRoute(p1, p2) {
 function buildTollRouteOptions(awal, jemput, tujuan, kmTotal) {
   const text = `${awal} ${jemput} ${tujuan}`.toLowerCase();
   const options = [];
-  if (/(bandara|soetta|soekarno|cengkareng)/.test(text)) {
+  if (/(cituis|pakuhaji|teluknaga|kosambi|pik|pantai indah kapuk|kamal|pluit|muara karang|ancol|jis|jakarta international stadium|sunter|priok|tanjung priok|cilincing|marunda)/.test(text)) {
+    options.push({ label: "Via JORR W1 / Pelabuhan + Akses Utara (Maksimal)", tol: 44000 });
+    options.push({ label: "Via Tol Sedyatmo / Kamal + Dalam Kota / Harbour Road (Sesuai Maps)", tol: 30500 });
+    options.push({ label: "Via Tol Dalam Kota / Harbour Road Saja", tol: 17000 });
+  } else if (/(bandara|soetta|soekarno|cengkareng)/.test(text)) {
     if (/(serpong|bsd|tangerang|rajeg|cikupa)/.test(text)) {
       options.push({ label: "Via Kunciran–Serpong + Kunciran–Cengkareng + Sedyatmo (Maksimal)", tol: 57000 });
     }
