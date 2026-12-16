@@ -1,4 +1,4 @@
-const CACHE_NAME = "rental-rush-v1";
+const CACHE_NAME = "rental-rush-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -34,6 +34,12 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
