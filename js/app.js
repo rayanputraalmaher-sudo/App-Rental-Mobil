@@ -1,3 +1,5 @@
+import { initAuth } from "./auth.js";
+import { initPwa } from "./pwa.js";
 import { DEFAULT_CATALOG, formatRp, renderCatalog } from "./catalog.js";
 import { syncFromGoogleSheet, submitToGoogleSheet } from "./sheets.js";
 import {
@@ -109,7 +111,9 @@ async function handleOrderSubmit(e) {
   setTimeout(() => sendJpgToWhatsApp(state, "admin", showToast), 180);
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initApp() {
+  initAuth(invalidateMap, showToast);
+  initPwa(showToast);
   document.querySelectorAll(".nav-tab").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
@@ -175,8 +179,14 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("btn-wa-admin").addEventListener("click", () => sendJpgToWhatsApp(state, "admin", showToast));
   document.getElementById("booking-form").addEventListener("submit", handleOrderSubmit);
 
-  initMapPicker(state, updateSummary, showToast);
+  try { initMapPicker(state, updateSummary, showToast); } catch (_e) {}
   renderCatalog(state, selectPackage);
   updateSummary();
   updateMapLinks(state);
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
